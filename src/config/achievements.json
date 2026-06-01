@@ -1,0 +1,86 @@
+{
+  "conditionTypes": [
+    {
+      "id": "streak_days",
+      "label": "Streak",
+      "appliesTo": "any_routine",
+      "params": ["routineId", "days"],
+      "thresholds": [3, 7, 14, 30, 60, 100]
+    },
+    {
+      "id": "total_entries",
+      "label": "Total Entries",
+      "appliesTo": "any_routine",
+      "params": ["routineId", "count"],
+      "thresholds": [1, 10, 50, 100, 365]
+    },
+    {
+      "id": "field_value_pr",
+      "label": "Personal Record",
+      "appliesTo": "number_field",
+      "params": ["routineId", "fieldId"],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "field_value_gte",
+      "label": "Field Milestone",
+      "appliesTo": "number_field",
+      "params": ["routineId", "fieldId", "value"],
+      "thresholds": "auto_from_field"
+    },
+    {
+      "id": "cumulative_field_gte",
+      "label": "Cumulative Milestone",
+      "appliesTo": "number_field",
+      "params": ["routineId", "fieldId", "value"],
+      "thresholds": "auto_from_field"
+    },
+    {
+      "id": "entry_time_between",
+      "label": "Time of Day",
+      "appliesTo": "any_routine",
+      "params": ["routineId", "from", "to"],
+      "instances": [
+        { "name": "Night Owl",    "from": "00:00", "to": "04:00", "rarity": "rare"     },
+        { "name": "Early Bird",   "from": "05:00", "to": "07:00", "rarity": "uncommon" }
+      ]
+    },
+    {
+      "id": "full_calendar_month",
+      "label": "Full Month",
+      "appliesTo": "any_routine",
+      "params": ["routineId"],
+      "rarity": "epic"
+    },
+    {
+      "id": "multi_routine_same_day",
+      "label": "Multi-Routine Day",
+      "appliesTo": "global",
+      "params": ["count"],
+      "thresholds": [2, 3, 4]
+    },
+    {
+      "id": "pr_on_weekday",
+      "label": "Weekday PR",
+      "appliesTo": "number_field",
+      "params": ["routineId", "fieldId", "weekday"],
+      "instances": [
+        { "name": "Monday Motivation", "weekday": 1, "rarity": "rare" }
+      ]
+    },
+    {
+      "id": "exact_round_number",
+      "label": "Round Number",
+      "appliesTo": "number_field",
+      "params": ["routineId", "fieldId"],
+      "rarity": "uncommon"
+    }
+  ],
+  "rarityConfig": {
+    "common":    { "xpBonus": 50,  "coinBonus": 20,  "color": "#94a3b8" },
+    "uncommon":  { "xpBonus": 100, "coinBonus": 40,  "color": "#10b981" },
+    "rare":      { "xpBonus": 200, "coinBonus": 80,  "color": "#3b82f6" },
+    "epic":      { "xpBonus": 400, "coinBonus": 150, "color": "#8b5cf6" },
+    "legendary": { "xpBonus": 800, "coinBonus": 300, "color": "#f59e0b" }
+  }
+}

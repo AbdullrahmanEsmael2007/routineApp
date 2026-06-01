@@ -1,0 +1,28 @@
+{
+  "levels": [
+    { "level": 1,  "xpRequired": 0,     "rank": "Novice"      },
+    { "level": 2,  "xpRequired": 100,   "rank": "Apprentice"  },
+    { "level": 3,  "xpRequired": 250,   "rank": "Initiate"    },
+    { "level": 4,  "xpRequired": 450,   "rank": "Initiate"    },
+    { "level": 5,  "xpRequired": 700,   "rank": "Adept"       },
+    { "level": 6,  "xpRequired": 1000,  "rank": "Adept"       },
+    { "level": 7,  "xpRequired": 1400,  "rank": "Journeyman"  },
+    { "level": 8,  "xpRequired": 1900,  "rank": "Journeyman"  },
+    { "level": 9,  "xpRequired": 2500,  "rank": "Journeyman"  },
+    { "level": 10, "xpRequired": 3200,  "rank": "Veteran"     },
+    { "level": 12, "xpRequired": 5000,  "rank": "Veteran"     },
+    { "level": 15, "xpRequired": 8000,  "rank": "Expert"      },
+    { "level": 18, "xpRequired": 13000, "rank": "Expert"      },
+    { "level": 20, "xpRequired": 20000, "rank": "Master"      },
+    { "level": 25, "xpRequired": 35000, "rank": "Master"      },
+    { "level": 30, "xpRequired": 60000, "rank": "Grandmaster" },
+    { "level": 40, "xpRequired": 120000,"rank": "Legend"      },
+    { "level": 50, "xpRequired": 250000,"rank": "Mythic"      }
+  ],
+  "rewards": {
+    "xpPerEntry": 25,
+    "coinsPerEntry": 10,
+    "achievementXpBonus": 200,
+    "achievementCoinBonus": 100
+  }
+}

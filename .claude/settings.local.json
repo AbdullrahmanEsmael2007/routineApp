@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create *)",
+      "Bash(npx create-vite@latest . --template react --force)",
+      "Bash(echo \"EXIT: $?\")",
+      "Read(//c/Users/abdul/Desktop/coding_projects/**)",
+      "Bash(npx create-vite@latest life-tracker --template react)",
+      "Bash(cp *)",
+      "Bash(npm install *)",
+      "Bash(npx tailwindcss *)",
+      "Bash(./node_modules/.bin/tailwindcss init *)",
+      "Bash(node_modules/.bin/tailwindcss.cmd init *)",
+      "Bash(npm run *)",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(findstr \"\\\\\"test\\\\\"\")",
+      "Bash(findstr \"vitest\\\\|jest\\\\|mocha\")",
+      "Bash(node src/utils/__tests__/fieldPath.test.mjs)"
+    ]
+  }
+}
