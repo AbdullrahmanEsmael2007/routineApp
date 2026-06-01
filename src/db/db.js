@@ -114,6 +114,30 @@ db.version(3).stores({
   generatedAchievements: '&id, routineId, conditionType',
 })
 
+db.version(4).stores({
+  categories:          '&id, name, createdAt',
+  routines:            '&id, name, type, categoryId, parentId, createdAt',
+  entries:             '++id, routineId, date, weekNumber, createdAt, [routineId+date]',
+  personalRecords:     '++id, routineId, fieldId, fieldPath, [routineId+fieldId]',
+  pages:               '&id, routineId',
+  projectTasks:        '++id, routineId, order, status, assignedDate',
+  playerProfile:       '&id',
+  goals:               '++id, routineId, status, createdAt',
+  tasks:               '&id, status, createdAt',
+  insights:            '++id, routineIdA, type, detectedAt',
+  notes:               '++id, widgetId, pageId, date',
+  generatedAchievements: '&id, routineId, conditionType',
+}).upgrade(async tx => {
+  // Ensure existing entries have a draft flag set to false
+  try {
+    await tx.table('entries').toCollection().modify(e => {
+      if (e.draft === undefined) e.draft = false
+    })
+  } catch (e) {
+    console.error('upgrade to v4 failed', e)
+  }
+})
+
 export async function initDb() {
   const existing = await db.playerProfile.get('player')
   if (!existing) {

@@ -14,11 +14,13 @@ import Streaks from '../pages/Streaks'
 import Calendar from '../pages/Calendar'
 import { initDb } from '../db/db'
 import { unlockDueTasks } from '../hooks/useProjects'
+import scheduleMidnightFinalizer from '../utils/midnightLogger'
 
 export default function App() {
   useEffect(() => {
     initDb()
     unlockDueTasks()
+    scheduleMidnightFinalizer()
   }, [])
 
   return (

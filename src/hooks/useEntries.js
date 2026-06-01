@@ -17,16 +17,26 @@ export function useTodayEntry(routineId) {
   const todayStr = today()
   return useLiveQuery(() =>
     routineId
-      ? db.entries.where('[routineId+date]').equals([routineId, todayStr]).first()
+      ? db.entries.where('[routineId+date]').equals([routineId, todayStr]).filter(e => !e.draft).first()
       : undefined,
     [routineId, todayStr]
   )
 }
 
-export async function submitEntry(routineId, values, { date: dateOverride, loggedAt: loggedAtOverride } = {}) {
+export function useTodayDraft(routineId) {
+  const todayStr = today()
+  return useLiveQuery(() =>
+    routineId
+      ? db.entries.where('[routineId+date]').equals([routineId, todayStr]).filter(e => !!e.draft).first()
+      : undefined,
+    [routineId, todayStr]
+  )
+}
+
+export async function submitEntry(routineId, values, { date: dateOverride, loggedAt: loggedAtOverride, draft = false } = {}) {
   const dateStr = dateOverride || today()
   const now = new Date().toISOString()
-  const loggedAt = loggedAtOverride || now
+  const loggedAt = loggedAtOverride || (draft ? null : now)
 
   const entry = {
     id: crypto.randomUUID(),
@@ -36,14 +46,17 @@ export async function submitEntry(routineId, values, { date: dateOverride, logge
     date: dateStr,
     weekNumber: getWeekNumber(dateStr),
     values,
+    draft: !!draft,
   }
 
   await db.entries.put(entry)
   return entry
 }
 
-export async function updateEntry(entryId, values) {
-  await db.entries.update(entryId, { values })
+export async function updateEntry(entryId, values, { draft } = {}) {
+  const patch = { values }
+  if (draft !== undefined) patch.draft = !!draft
+  await db.entries.update(entryId, patch)
 }
 
 export async function deleteEntry(entryId) {

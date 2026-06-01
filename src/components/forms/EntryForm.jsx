@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useEffect } from 'react'
 import FieldInput from '../ui/FieldInput'
 import GroupFieldInput from '../ui/GroupFieldInput'
 import RepeatingGroupInput from '../ui/RepeatingGroupInput'
@@ -51,7 +52,7 @@ function initValues(fields, existingEntry) {
   return recomputeAll(init, fields)
 }
 
-export default function EntryForm({ routine, existingEntry, onSubmit, onCancel }) {
+export default function EntryForm({ routine, existingEntry, onSubmit, onCancel, onAutoSave }) {
   const fields = routine.fields || []
 
   const [values, setValues] = useState(() => initValues(fields, existingEntry))
@@ -64,8 +65,16 @@ export default function EntryForm({ routine, existingEntry, onSubmit, onCancel }
   )
 
   const handleChange = (fieldId, val) => {
-    setValues(prev => recomputeAll({ ...prev, [fieldId]: val }, fields))
+    const next = recomputeAll({ ...values, [fieldId]: val }, fields)
+    setValues(next)
+    if (onAutoSave) onAutoSave(next)
   }
+
+  // If an existing entry (including draft) is provided asynchronously, update local state
+  useEffect(() => {
+    setValues(initValues(fields, existingEntry))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existingEntry?.id])
 
   const handleSubmit = async (e) => {
     e.preventDefault()

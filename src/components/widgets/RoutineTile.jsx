@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { useTodayEntry, submitEntry, updateEntry, useEntries } from '../../hooks/useEntries'
+import { useTodayEntry, useTodayDraft, submitEntry, updateEntry, useEntries } from '../../hooks/useEntries'
 import { useLiveQuery } from 'dexie-react-hooks'
 import EntryForm from '../forms/EntryForm'
 import LineChartWidget from './LineChart'
@@ -37,6 +37,7 @@ function useRoutineStreak(routineId) {
 
 export default function RoutineTile({ routine, onAchievements }) {
   const todayEntry = useTodayEntry(routine.id)
+  const todayDraft = useTodayDraft(routine.id)
   const streak = useRoutineStreak(routine.id)
   const primaryEntries = useEntries(routine.id, '7d')
   const [editing, setEditing] = useState(false)
@@ -93,6 +94,10 @@ export default function RoutineTile({ routine, onAchievements }) {
     if (isEdit) {
       await updateEntry(todayEntry.id, values)
       entry = { ...todayEntry, values }
+    } else if (todayDraft && !todayEntry) {
+      // Promote draft to final entry
+      await updateEntry(todayDraft.id, values, { draft: false })
+      entry = { ...todayDraft, values, draft: false }
     } else {
       entry = await submitEntry(routine.id, values)
     }
@@ -257,11 +262,22 @@ export default function RoutineTile({ routine, onAchievements }) {
           </div>
         ) : (
           <EntryForm
-            routine={routine}
-            existingEntry={editing ? todayEntry : null}
-            onSubmit={handleSubmit}
-            onCancel={editing ? () => setEditing(false) : null}
-          />
+              routine={routine}
+              existingEntry={editing ? todayEntry : (todayDraft || null)}
+              onSubmit={handleSubmit}
+              onCancel={editing ? () => setEditing(false) : null}
+              onAutoSave={async (vals) => {
+                try {
+                  if (todayDraft) {
+                    await updateEntry(todayDraft.id, vals, { draft: true })
+                  } else if (!todayEntry) {
+                    await submitEntry(routine.id, vals, { draft: true })
+                  }
+                } catch (e) {
+                  console.error('autosave failed', e)
+                }
+              }}
+            />
         )}
       </div>
     </div>
