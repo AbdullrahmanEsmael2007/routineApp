@@ -1,4 +1,4 @@
-import db from '../db/db'
+import db, { applyRoutineDefaults, applyFieldDefaults } from '../db/db'
 
 export async function exportData() {
   const [categories, routines, rawEntries, projectTasks, personalRecords, pages, playerProfile, goals, generatedAchievements] =
@@ -57,8 +57,33 @@ export async function exportData() {
 }
 
 export async function importData(file) {
-  const text = await file.text()
-  const data = JSON.parse(text)
+  let text
+  if (typeof file === 'string') {
+    text = file
+  } else if (file && typeof file.text === 'function') {
+    text = await file.text()
+  } else {
+    throw new Error('importData: unsupported file input')
+  }
+
+  let data
+  try {
+    data = JSON.parse(text)
+  } catch (e) {
+    console.error('importData: invalid JSON', e)
+    throw new Error('Invalid JSON file')
+  }
+
+  // Normalize shapes
+  const categories = Array.isArray(data.categories) ? data.categories : []
+  const routines = Array.isArray(data.routines) ? data.routines.map(r => applyRoutineDefaults(r)) : []
+  const entries = Array.isArray(data.entries) ? data.entries.map(e => ({ ...e, draft: !!e.draft })) : []
+  const projectTasks = Array.isArray(data.projectTasks) ? data.projectTasks : []
+  const personalRecords = Array.isArray(data.personalRecords) ? data.personalRecords : []
+  const pages = Array.isArray(data.pages) ? data.pages : []
+  const playerProfile = data.playerProfile && typeof data.playerProfile === 'object' ? data.playerProfile : null
+  const goals = Array.isArray(data.goals) ? data.goals : []
+  const generatedAchievements = Array.isArray(data.generatedAchievements) ? data.generatedAchievements : []
 
   await db.transaction('rw',
     [db.categories, db.routines, db.entries, db.projectTasks, db.personalRecords,
@@ -74,15 +99,15 @@ export async function importData(file) {
       await db.goals.clear()
       await db.generatedAchievements.clear()
 
-      if (data.categories?.length)           await db.categories.bulkPut(data.categories)
-      if (data.routines?.length)             await db.routines.bulkPut(data.routines)
-      if (data.entries?.length)              await db.entries.bulkPut(data.entries)
-      if (data.projectTasks?.length)         await db.projectTasks.bulkPut(data.projectTasks)
-      if (data.personalRecords?.length)      await db.personalRecords.bulkPut(data.personalRecords)
-      if (data.pages?.length)                await db.pages.bulkPut(data.pages)
-      if (data.playerProfile)                await db.playerProfile.put(data.playerProfile)
-      if (data.goals?.length)                await db.goals.bulkPut(data.goals)
-      if (data.generatedAchievements?.length) await db.generatedAchievements.bulkPut(data.generatedAchievements)
+      if (categories.length)           await db.categories.bulkPut(categories)
+      if (routines.length)             await db.routines.bulkPut(routines)
+      if (entries.length)              await db.entries.bulkPut(entries)
+      if (projectTasks.length)         await db.projectTasks.bulkPut(projectTasks)
+      if (personalRecords.length)      await db.personalRecords.bulkPut(personalRecords)
+      if (pages.length)                await db.pages.bulkPut(pages)
+      if (playerProfile)               await db.playerProfile.put({ ...playerProfile, id: playerProfile.id ?? 'player' })
+      if (goals.length)                await db.goals.bulkPut(goals)
+      if (generatedAchievements.length) await db.generatedAchievements.bulkPut(generatedAchievements)
     }
   )
 }
