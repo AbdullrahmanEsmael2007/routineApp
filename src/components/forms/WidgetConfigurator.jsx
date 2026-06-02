@@ -40,7 +40,7 @@ export default function WidgetConfigurator({ routine, onAdd, onClose }) {
 
   const selected = WIDGET_TYPES.find(w => w.value === widgetType)
   const numericFields = (routine.fields || []).filter(f =>
-    ['int','float','slider','computed'].includes(f.type)
+    ['int','float','slider','computed','boolean'].includes(f.type)
   )
   const allFields = routine.fields || []
   const fieldsForType = selected?.needsField ? numericFields : []
@@ -112,7 +112,7 @@ export default function WidgetConfigurator({ routine, onAdd, onClose }) {
             <label className="label">Field</label>
             {numericFields.length === 0 ? (
               <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                This routine has no numeric fields. Add int, float, slider, or computed fields first.
+                This routine has no numeric or boolean fields. Add int, float, slider, boolean, or computed fields first.
               </p>
             ) : (
               <select className="input" value={fieldId} onChange={e => setFieldId(e.target.value)}>

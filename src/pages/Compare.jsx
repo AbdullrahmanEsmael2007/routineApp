@@ -207,7 +207,7 @@ function CorrelationChart({ xSeries, ySeries, timeRange }) {
 // ── Series picker row ──
 function SeriesPicker({ routines, value, onChange, colorIdx, label }) {
   const routine = routines.find(r => r.id === value?.routineId)
-  const numericFields = (routine?.fields || []).filter(f => ['int','float','slider','computed'].includes(f.type))
+  const numericFields = (routine?.fields || []).filter(f => ['int','float','slider','computed','boolean'].includes(f.type))
 
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -248,7 +248,7 @@ export default function Compare() {
 
   const numericRoutines = routines.filter(r =>
     r.visibility?.compare !== false &&
-    (r.fields || []).some(f => ['int','float','slider','computed'].includes(f.type))
+    (r.fields || []).some(f => ['int','float','slider','computed','boolean'].includes(f.type))
   )
 
   if (!numericRoutines.length) {

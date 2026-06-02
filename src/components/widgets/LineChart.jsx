@@ -6,6 +6,7 @@ import {
 } from 'chart.js'
 import { useEntries } from '../../hooks/useEntries'
 import { formatDateShort } from '../../utils/dateUtils'
+import { valueToNumber } from '../../utils/valueUtils'
 
 ChartJS.register(LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip, Legend)
 
@@ -44,9 +45,8 @@ export default function LineChartWidget({ config, routineName, fieldLabel }) {
     const grouped = {}
     for (const e of entries) {
       const v = e.values?.[fieldId]
-      if (v !== undefined && v !== '' && v !== null) {
-        grouped[e.date] = Number(v)
-      }
+      const n = valueToNumber(v)
+      if (n !== null) grouped[e.date] = n
     }
     const dates = Object.keys(grouped).sort()
     return {

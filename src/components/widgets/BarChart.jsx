@@ -5,6 +5,7 @@ import {
 } from 'chart.js'
 import { useEntries } from '../../hooks/useEntries'
 import { formatDateShort } from '../../utils/dateUtils'
+import { valueToNumber } from '../../utils/valueUtils'
 
 ChartJS.register(BarElement, LinearScale, CategoryScale, Tooltip, Legend)
 
@@ -17,8 +18,8 @@ export default function BarChartWidget({ config, routineName, fieldLabel }) {
     const grouped = {}
     for (const e of entries) {
       const v = e.values?.[fieldId]
-      if (v !== undefined && v !== '' && v !== null) {
-        const n = Number(v)
+      const n = valueToNumber(v)
+      if (n !== null) {
         if (!grouped[e.date]) grouped[e.date] = []
         grouped[e.date].push(n)
       }
