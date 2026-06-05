@@ -5,6 +5,7 @@ import GroupFieldInput from '../ui/GroupFieldInput'
 import RepeatingGroupInput from '../ui/RepeatingGroupInput'
 import { recomputeAll } from '../../utils/computeField'
 import { evalConditional } from '../../utils/conditionEval'
+import { today } from '../../utils/dateUtils'
 
 function initGroupValues(subFields, existingGroupValues) {
   const init = {}
@@ -29,6 +30,15 @@ function initGroupValues(subFields, existingGroupValues) {
   return init
 }
 
+function normalizeTimeFieldValue(raw, entryDate) {
+  if (!raw) return ''
+  if (typeof raw !== 'string') return raw
+  if (/^\d{2}:\d{2}$/.test(raw)) {
+    return `${entryDate || today()}T${raw}`
+  }
+  return raw
+}
+
 function initValues(fields, existingEntry) {
   const init = {}
   for (const f of fields) {
@@ -46,7 +56,10 @@ function initValues(fields, existingEntry) {
         init[f.id] = initGroupValues(f.fields || [], existingEntry?.values?.[f.id])
       }
     } else {
-      init[f.id] = existingEntry?.values?.[f.id] ?? f.default ?? ''
+      const raw = existingEntry?.values?.[f.id] ?? f.default ?? ''
+      init[f.id] = f.type === 'time'
+        ? normalizeTimeFieldValue(raw, existingEntry?.date)
+        : raw
     }
   }
   return recomputeAll(init, fields)

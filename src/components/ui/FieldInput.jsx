@@ -1,3 +1,5 @@
+import { parseTimeOfDayValue, combineDateTimeValue } from '../../utils/dateUtils'
+
 export function formatTime12h(t) {
   if (!t) return ''
   const [hStr, mStr] = t.split(':')
@@ -70,18 +72,32 @@ export default function FieldInput({ field, value, onChange }) {
   }
 
   if (type === 'time') {
+    const { date, time } = parseTimeOfDayValue(val)
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <input
-          type="time"
-          className="input"
-          value={val || ''}
-          onChange={e => onChange(e.target.value)}
-          style={{ width: 140 }}
-        />
-        {val && (
-          <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600 }}>
-            {formatTime12h(val)}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 160 }}>
+          <label style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Date</label>
+          <input
+            type="date"
+            className="input"
+            value={date}
+            onChange={e => onChange(combineDateTimeValue(e.target.value, time))}
+            style={{ width: '100%', fontSize: 14 }}
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 140 }}>
+          <label style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Time</label>
+          <input
+            type="time"
+            className="input"
+            value={time}
+            onChange={e => onChange(combineDateTimeValue(date, e.target.value))}
+            style={{ width: '100%', fontSize: 14 }}
+          />
+        </div>
+        {time && (
+          <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600, marginTop: 6 }}>
+            {formatTime12h(time)}
           </span>
         )}
       </div>

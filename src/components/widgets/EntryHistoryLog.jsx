@@ -1,5 +1,5 @@
 import { useEntries } from '../../hooks/useEntries'
-import { formatDate, formatTime } from '../../utils/dateUtils'
+import { formatDate, formatTime, formatTimeOfDay } from '../../utils/dateUtils'
 
 export default function EntryHistoryLog({ config, routine }) {
   const { routineId, timeRange = '30d' } = config || {}
@@ -35,7 +35,9 @@ export default function EntryHistoryLog({ config, routine }) {
               <span key={f.id} style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                 <span style={{ color: 'var(--text-muted)' }}>{f.label}:</span>{' '}
                 <span style={{ color: 'var(--text)', fontWeight: 600 }}>
-                  {String(e.values[f.id])}
+                  {f.type === 'time'
+                    ? formatTimeOfDay(e.values[f.id], e.date)
+                    : String(e.values[f.id])}
                 </span>
               </span>
             ))}

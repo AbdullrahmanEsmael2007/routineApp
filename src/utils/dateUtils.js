@@ -49,6 +49,42 @@ export function formatTime(isoString) {
   return new Date(isoString).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 }
 
+export function parseTimeOfDayValue(raw, fallbackDate = today()) {
+  if (!raw) return { date: fallbackDate, time: '' }
+  if (typeof raw !== 'string') raw = String(raw)
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw)) {
+    const [date, time] = raw.split('T')
+    return { date, time }
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    return { date: raw, time: '' }
+  }
+  if (/^\d{2}:\d{2}$/.test(raw)) {
+    return { date: fallbackDate, time: raw }
+  }
+  const parsed = new Date(raw)
+  if (!Number.isNaN(parsed.getTime())) {
+    const date = parsed.toISOString().split('T')[0]
+    const time = parsed.toISOString().slice(11, 16)
+    return { date, time }
+  }
+  return { date: fallbackDate, time: raw }
+}
+
+export function combineDateTimeValue(date, time) {
+  if (date && time) return `${date}T${time}`
+  if (date) return date
+  if (time) return `${today()}T${time}`
+  return ''
+}
+
+export function formatTimeOfDay(raw, fallbackDate = today()) {
+  const { date, time } = parseTimeOfDayValue(raw, fallbackDate)
+  if (!date) return ''
+  if (!time) return formatDate(date)
+  return `${formatDate(date)} ${formatTime(`${date}T${time}`)}`
+}
+
 export function getGreeting() {
   const h = new Date().getHours()
   if (h < 12) return 'Good Morning'
